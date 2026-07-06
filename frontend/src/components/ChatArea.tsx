@@ -1,3 +1,4 @@
+import Stack from "@mui/material/Stack";
 import { useState } from "react";
 import AIBanner from "./AiBanner";
 import ChatInput from "./ChatInput";
@@ -13,7 +14,7 @@ export default function ChatArea() {
   });
 
   return (
-    <div className="flex-1 flex flex-col min-w-0">
+    <Stack className="flex-1 flex flex-col min-w-0 min-h-0">
       <Navbar />
       <MessageList />
       <AIBanner
@@ -28,6 +29,6 @@ export default function ChatArea() {
         }
       />
       <ChatInput setBanner={setBanner} />
-    </div>
+    </Stack>
   );
 }

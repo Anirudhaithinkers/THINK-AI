@@ -1,3 +1,5 @@
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
 import { signInWithPopup } from "firebase/auth";
 import { FaGoogle } from "react-icons/fa";
 import { useDispatch, useSelector } from "react-redux";
@@ -32,34 +34,39 @@ function Home() {
   };
 
   return (
-    <div className="h-screen flex bg-[#0d0f14] text-white overflow-hidden">
+    <Box className="h-screen flex bg-white text-zinc-900 overflow-hidden">
       <Sidebar />
       <ChatArea />
       <ArtifactPanel />
 
       {!userData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
-          <div className="w-[340px] bg-[#13151c] border border-white/[0.08] rounded-2xl p-7 flex flex-col gap-5">
-            <div className="flex flex-col gap-1">
-              <h2 className="text-[17px] font-semibold text-slate-100 tracking-tight">
-                Welcome to THINK-AI
-              </h2>
-              <p className="text-[13px] text-slate-500">
-                Please login to continue using the app.
-              </p>
-            </div>
+        <Box className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 backdrop-blur-sm">
+          <Stack className="w-[360px] bg-white border border-zinc-200 rounded-2xl p-8 gap-5 shadow-xl shadow-black/5">
+            <Stack className="items-center gap-3">
+              <Box className="w-12 h-12 rounded-xl bg-gradient-to-br from-zinc-700 to-zinc-950 flex items-center justify-center shadow-md">
+                <span className="text-white text-xl font-bold">T</span>
+              </Box>
+              <Stack className="gap-1 text-center">
+                <h2 className="text-xl font-semibold text-zinc-900 tracking-tight">
+                  Welcome to THINK-AI
+                </h2>
+                <p className="text-[15px] text-zinc-500">
+                  Please login to continue using the app.
+                </p>
+              </Stack>
+            </Stack>
 
             <button
               onClick={handleGoogleLogin}
-              className="w-full flex items-center justify-center gap-3 py-[11px] rounded-xl text-sm font-medium text-white bg-gradient-to-br from-indigo-500 to-violet-700 hover:from-indigo-400 hover:to-violet-600 active:from-indigo-600 active:to-violet-800 border border-indigo-500/30 shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/30 transition-all duration-150 cursor-pointer"
+              className="btn-primary w-full flex items-center justify-center gap-3 py-3 rounded-xl text-[15px] font-medium text-white border-none transition-all duration-150 cursor-pointer"
             >
-              <FaGoogle size={15} className="text-white" />
+              <FaGoogle size={16} className="text-white" />
               Continue with Google
             </button>
-          </div>
-        </div>
+          </Stack>
+        </Box>
       )}
-    </div>
+    </Box>
   );
 }
 

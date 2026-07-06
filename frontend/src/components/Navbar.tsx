@@ -1,3 +1,5 @@
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
 import { MessageSquare } from "lucide-react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../redux/store";
@@ -9,18 +11,18 @@ export default function Navbar() {
   const { messages } = useSelector((state: RootState) => state.message);
 
   return (
-    <div className="h-14 flex items-center justify-between px-5 border-b border-white/[0.06] bg-[#0d0f14]">
-      <div className="flex items-center gap-2.5">
-        <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-500/10 border border-indigo-500/20">
-          <MessageSquare size={13} className="text-indigo-400" />
-        </div>
-        <h2 className="text-[14px] font-semibold text-slate-100 tracking-tight">
+    <Box className="h-14 flex items-center justify-between px-5 border-b border-zinc-200 bg-white shrink-0">
+      <Stack direction="row" className="items-center gap-2.5">
+        <Box className="flex items-center justify-center w-8 h-8 rounded-lg bg-zinc-100 border border-zinc-200">
+          <MessageSquare size={15} className="text-zinc-700" />
+        </Box>
+        <h2 className="text-[16px] font-semibold text-zinc-900 tracking-tight">
           {selectedConversation?.title}
         </h2>
-        <span className="text-[10px] font-medium text-slate-600 bg-white/[0.04] border border-white/[0.06] px-2 py-0.5 rounded-full">
+        <span className="text-[12px] font-medium text-zinc-500 bg-zinc-50 border border-zinc-200 px-2.5 py-0.5 rounded-full">
           {messages.length} Messages
         </span>
-      </div>
-    </div>
+      </Stack>
+    </Box>
   );
 }

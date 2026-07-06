@@ -1,2 +1,113 @@
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
+
+:root {
+  --bg-app: #ffffff;
+  --bg-surface: #fafafa;
+  --bg-elevated: #f4f4f5;
+  --bg-sidebar: #e4e4ea;
+  --bg-panel: #e4e4ea;
+  --border: #e4e4e7;
+  --border-strong: #c4c4cc;
+  --text-primary: #09090b;
+  --text-secondary: #52525b;
+  --text-muted: #71717a;
+  --accent: #18181b;
+  --accent-hover: #27272a;
+  --font-base: 16px;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-size: var(--font-base);
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: #18181b;
+  color: #ffffff;
+}
+
+/* Darker side surfaces with subtle depth */
+.sidebar-surface,
+.panel-surface {
+  position: relative;
+  background: linear-gradient(165deg, #ececf0 0%, #e2e2e8 42%, #d6d6de 100%);
+  border-color: var(--border-strong);
+  overflow: hidden;
+}
+
+.sidebar-surface::before,
+.panel-surface::before {
+  content: "";
+  position: absolute;
+  top: -60px;
+  left: -40px;
+  width: 180px;
+  height: 180px;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.65) 0%, transparent 68%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.sidebar-surface::after,
+.panel-surface::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle at 1px 1px,
+    rgba(0, 0, 0, 0.035) 1px,
+    transparent 0
+  );
+  background-size: 22px 22px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.5;
+}
+
+.surface-content {
+  position: relative;
+  z-index: 1;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #27272a 0%, #09090b 100%);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+.btn-primary:hover {
+  background: linear-gradient(135deg, #3f3f46 0%, #18181b 100%);
+}
+
+.prose-chat {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+/* Let Tailwind classes win over MUI defaults */
+.MuiButton-root,
+.MuiIconButton-root {
+  font: inherit;
+}
+
+.MuiStack-root {
+  min-width: 0;
+}

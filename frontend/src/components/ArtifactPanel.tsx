@@ -1,4 +1,6 @@
 import Editor from "@monaco-editor/react";
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
@@ -18,6 +20,8 @@ import { detectLanguage } from "../utils/detectLanguage";
 interface PanelContentProps {
   onClose?: () => void;
 }
+
+const MotionBox = motion.create(Box);
 
 export default function ArtifactPanel() {
   const [tab, setTab] = useState<"code" | "preview">("code");
@@ -57,93 +61,99 @@ ${htmlFile?.content || ""}
   };
 
   const PanelContent = ({ onClose }: PanelContentProps) => (
-    <div className="flex flex-col h-full bg-[#0d0f14]">
-      <div className="h-14 px-4 border-b border-white/[0.06] flex items-center gap-3 shrink-0">
+    <Stack className="panel-surface surface-content h-full">
+      <Stack
+        direction="row"
+        className="h-14 px-4 border-b border-zinc-300/60 items-center gap-3 shrink-0"
+      >
         <button
           onClick={onClose ?? (() => setCollapsed(true))}
-          className="flex items-center justify-center w-7 h-7 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0"
+          className="flex items-center justify-center w-8 h-8 rounded-lg text-zinc-600 hover:text-zinc-900 hover:bg-white/50 transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0"
         >
-          {onClose ? <X size={15} /> : <PanelRightClose size={15} />}
+          {onClose ? <X size={16} /> : <PanelRightClose size={16} />}
         </button>
 
-        <div className="flex items-center gap-2 flex-1 min-w-0">
-          <div className="flex items-center justify-center w-6 h-6 rounded-md bg-indigo-500/10 border border-indigo-500/20 shrink-0">
-            <FiCode className="text-indigo-400" size={12} />
-          </div>
-          <h2 className="text-[13px] font-medium text-slate-200 truncate">
+        <Stack direction="row" className="items-center gap-2 flex-1 min-w-0">
+          <Box className="flex items-center justify-center w-7 h-7 rounded-md bg-gradient-to-br from-zinc-700 to-zinc-950 border border-zinc-600/30 shrink-0 shadow-sm">
+            <FiCode className="text-white" size={13} />
+          </Box>
+          <h2 className="text-[15px] font-medium text-zinc-900 truncate">
             {artifact.title}
           </h2>
-        </div>
+        </Stack>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <Stack direction="row" className="items-center gap-1 shrink-0">
           {tab === "code" && (
             <button
               onClick={handleCopy}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium text-slate-400 hover:text-slate-200 hover:bg-white/[0.05] rounded-lg transition-colors duration-150 bg-transparent border-none cursor-pointer"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium text-zinc-600 hover:text-zinc-900 hover:bg-white/50 rounded-lg transition-colors duration-150 bg-transparent border-none cursor-pointer"
             >
               {copied ? (
-                <Check size={12} className="text-green-400" />
+                <Check size={13} className="text-green-700" />
               ) : (
-                <Copy size={12} />
+                <Copy size={13} />
               )}
               {copied ? "Copied" : "Copy"}
             </button>
           )}
 
           {canPreview && (
-            <div className="flex items-center gap-1 bg-white/[0.04] border border-white/[0.06] p-1 rounded-lg">
+            <Stack
+              direction="row"
+              className="items-center gap-1 bg-white/50 border border-zinc-300/70 p-1 rounded-lg"
+            >
               <button
                 onClick={() => setTab("code")}
-                className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors duration-150
-                  ${tab === "code" ? "bg-indigo-500 text-white" : "text-slate-500 hover:text-slate-200"}`}
+                className={`flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-medium rounded-md transition-colors duration-150 border-none cursor-pointer
+                  ${tab === "code" ? "bg-gradient-to-br from-zinc-800 to-zinc-950 text-white shadow-sm" : "text-zinc-600 hover:text-zinc-900 bg-transparent"}`}
               >
-                <Code2 size={11} /> Code
+                <Code2 size={12} /> Code
               </button>
               <button
                 onClick={() => setTab("preview")}
-                className={`flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors duration-150
-                  ${tab === "preview" ? "bg-indigo-500 text-white" : "text-slate-500 hover:text-slate-200"}`}
+                className={`flex items-center gap-1.5 px-2.5 py-1 text-[13px] font-medium rounded-md transition-colors duration-150 border-none cursor-pointer
+                  ${tab === "preview" ? "bg-gradient-to-br from-zinc-800 to-zinc-950 text-white shadow-sm" : "text-zinc-600 hover:text-zinc-900 bg-transparent"}`}
               >
-                <Eye size={11} /> Preview
+                <Eye size={12} /> Preview
               </button>
-            </div>
+            </Stack>
           )}
-        </div>
-      </div>
+        </Stack>
+      </Stack>
 
       <AnimatePresence>
         {tab === "code" && (
-          <motion.div
+          <MotionBox
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.15 }}
-            className="flex border-b border-white/[0.06] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden shrink-0"
+            className="flex border-b border-zinc-300/60 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden shrink-0"
           >
             {artifact.files?.map((f, index) => (
               <button
                 key={f.name}
                 onClick={() => setActiveFile(index)}
-                className={`px-4 py-2.5 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 border-r border-white/[0.05] relative cursor-pointer bg-transparent
-                  ${activeFile === index ? "text-indigo-400" : "text-slate-500 hover:text-slate-300"}`}
+                className={`px-4 py-2.5 text-[13px] font-medium whitespace-nowrap transition-colors duration-150 border-r border-zinc-300/40 relative cursor-pointer bg-transparent border-t-0 border-l-0
+                  ${activeFile === index ? "text-zinc-900" : "text-zinc-600 hover:text-zinc-800"}`}
               >
                 {f.name}
                 {activeFile === index && (
                   <motion.div
                     layoutId="filetab"
-                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-indigo-500 rounded-t-full"
+                    className="absolute bottom-0 left-0 right-0 h-[2px] bg-gradient-to-r from-zinc-700 to-zinc-950 rounded-t-full"
                   />
                 )}
               </button>
             ))}
-          </motion.div>
+          </MotionBox>
         )}
       </AnimatePresence>
 
-      <div className="flex-1 overflow-hidden">
+      <Box className="flex-1 overflow-hidden bg-white/30 min-h-0">
         <AnimatePresence mode="wait">
           {tab === "preview" && canPreview ? (
-            <motion.div
+            <MotionBox
               key="preview"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -155,11 +165,11 @@ ${htmlFile?.content || ""}
                 title="preview"
                 sandbox="allow-scripts"
                 srcDoc={previewDoc}
-                className="w-full h-full bg-white"
+                className="w-full h-full bg-white border-0"
               />
-            </motion.div>
+            </MotionBox>
           ) : (
-            <motion.div
+            <MotionBox
               key={`code-${activeFile}`}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -168,13 +178,13 @@ ${htmlFile?.content || ""}
               className="w-full h-full"
             >
               <Editor
-                theme="vs-dark"
+                theme="vs"
                 language={detectLanguage(file?.name || "")}
                 value={file?.content || ""}
                 options={{
                   readOnly: true,
                   minimap: { enabled: false },
-                  fontSize: 13,
+                  fontSize: 15,
                   wordWrap: "on",
                   automaticLayout: true,
                   scrollBeyondLastLine: false,
@@ -183,18 +193,18 @@ ${htmlFile?.content || ""}
                   renderLineHighlight: "none",
                 }}
               />
-            </motion.div>
+            </MotionBox>
           )}
         </AnimatePresence>
-      </div>
-    </div>
+      </Box>
+    </Stack>
   );
 
   return (
     <>
       <button
         onClick={() => setMobileOpen(true)}
-        className="lg:hidden fixed bottom-24 right-4 z-40 flex items-center gap-2 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[12px] font-medium shadow-lg shadow-indigo-500/20 border-none cursor-pointer transition-colors duration-150"
+        className="lg:hidden fixed bottom-24 right-4 z-40 flex items-center gap-2 px-4 py-2.5 rounded-xl btn-primary text-white text-[14px] font-medium shadow-lg shadow-black/15 border-none cursor-pointer transition-all duration-150"
       >
         <FiCode size={13} />
         View Code
@@ -203,65 +213,65 @@ ${htmlFile?.content || ""}
       <AnimatePresence>
         {mobileOpen && (
           <>
-            <motion.div
+            <MotionBox
               key="mob-backdrop"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={() => setMobileOpen(false)}
-              className="lg:hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"
+              className="lg:hidden fixed inset-0 z-50 bg-black/30 backdrop-blur-sm"
             />
-            <motion.div
+            <MotionBox
               key="mob-drawer"
               initial={{ x: "100%" }}
               animate={{ x: 0 }}
               exit={{ x: "100%" }}
               transition={{ duration: 0.25, ease: "easeInOut" }}
-              className="lg:hidden fixed inset-y-0 right-0 z-50 w-[88vw] max-w-[420px] border-l border-white/[0.06] overflow-hidden"
+              className="lg:hidden fixed inset-y-0 right-0 z-50 w-[88vw] max-w-[420px] border-l border-zinc-300/70 overflow-hidden panel-surface"
             >
               <PanelContent onClose={() => setMobileOpen(false)} />
-            </motion.div>
+            </MotionBox>
           </>
         )}
       </AnimatePresence>
 
       <AnimatePresence initial={false}>
         {!collapsed ? (
-          <motion.div
+          <MotionBox
             key="open"
             initial={{ width: 0, opacity: 0 }}
             animate={{ width: "clamp(340px, 38%, 680px)", opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.22, ease: "easeInOut" }}
-            className="hidden lg:flex h-full border-l border-white/[0.06] flex-col overflow-hidden shrink-0"
+            className="hidden lg:flex h-full border-l border-zinc-300/70 flex-col overflow-hidden shrink-0 panel-surface"
           >
             <PanelContent />
-          </motion.div>
+          </MotionBox>
         ) : (
-          <motion.div
+          <MotionBox
             key="collapsed"
             initial={{ width: 0, opacity: 0 }}
             animate={{ width: 48, opacity: 1 }}
             exit={{ width: 0, opacity: 0 }}
             transition={{ duration: 0.22, ease: "easeInOut" }}
-            className="hidden lg:flex h-full border-l border-white/[0.06] bg-[#0d0f14] flex-col items-center py-4 gap-3 shrink-0"
+            className="hidden lg:flex h-full border-l border-zinc-300/70 panel-surface flex-col items-center py-4 gap-3 shrink-0"
           >
             <button
               onClick={() => setCollapsed(false)}
-              className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-500 hover:text-slate-200 hover:bg-white/[0.05] transition-colors duration-150 bg-transparent border-none cursor-pointer"
+              className="relative z-10 flex items-center justify-center w-8 h-8 rounded-lg text-zinc-600 hover:text-zinc-900 hover:bg-white/50 transition-colors duration-150 bg-transparent border-none cursor-pointer"
             >
-              <PanelRightOpen size={15} />
+              <PanelRightOpen size={16} />
             </button>
-            <div className="flex-1 flex items-center justify-center">
+            <Box className="relative z-10 flex-1 flex items-center justify-center">
               <p
-                className="text-[10px] font-medium text-slate-600 tracking-widest uppercase whitespace-nowrap"
+                className="text-[12px] font-medium text-zinc-500 tracking-widest uppercase whitespace-nowrap"
                 style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
               >
                 {artifact.title}
               </p>
-            </div>
-          </motion.div>
+            </Box>
+          </MotionBox>
         )}
       </AnimatePresence>
     </>

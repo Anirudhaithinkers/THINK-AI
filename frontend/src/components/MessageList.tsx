@@ -1,3 +1,5 @@
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
 import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
@@ -6,13 +8,15 @@ import type { RootState } from "../redux/store";
 import { setArtifacts, setMessages } from "../redux/message.slice";
 import MessageBubble from "./MessageBubble";
 
+const MotionBox = motion.create(Box);
+
 function NeuralPulse() {
   return (
-    <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
+    <Box className="relative w-9 h-9 flex items-center justify-center shrink-0">
       {[0, 0.45, 0.9].map((delay, i) => (
         <motion.span
           key={i}
-          className="absolute inset-0 rounded-full border border-cyan-400/30"
+          className="absolute inset-0 rounded-full border border-zinc-300/50"
           initial={{ scale: 0.3, opacity: 0.55 }}
           animate={{ scale: 1.7, opacity: 0 }}
           transition={{
@@ -24,12 +28,12 @@ function NeuralPulse() {
         />
       ))}
       <motion.span
-        className="w-2.5 h-2.5 rounded-full bg-gradient-to-br from-cyan-300 to-violet-400"
-        style={{ boxShadow: "0 0 14px rgba(125,211,252,0.55)" }}
+        className="w-2.5 h-2.5 rounded-full bg-zinc-900"
+        style={{ boxShadow: "0 0 10px rgba(0,0,0,0.15)" }}
         animate={{ scale: [1, 1.25, 1] }}
         transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
       />
-    </div>
+    </Box>
   );
 }
 
@@ -48,11 +52,11 @@ function GeneratingIndicator() {
   const label = THINKING_LABELS[labelIndex];
 
   return (
-    <div className="flex items-center gap-3 max-w-[72%] py-1">
+    <Stack direction="row" className="items-center gap-3 max-w-[72%] py-1">
       <NeuralPulse />
-      <div className="flex overflow-hidden">
+      <Box className="flex overflow-hidden">
         <AnimatePresence mode="wait">
-          <motion.div
+          <MotionBox
             key={label}
             className="flex"
             initial={{ opacity: 0, y: 6 }}
@@ -63,7 +67,7 @@ function GeneratingIndicator() {
             {label.split("").map((ch, i) => (
               <motion.span
                 key={i}
-                className="text-[13px] font-medium tracking-wide text-slate-400"
+                className="text-[15px] font-medium tracking-wide text-zinc-500"
                 animate={{ opacity: [0.3, 1, 0.3] }}
                 transition={{
                   duration: 1.4,
@@ -75,10 +79,10 @@ function GeneratingIndicator() {
                 {ch}
               </motion.span>
             ))}
-          </motion.div>
+          </MotionBox>
         </AnimatePresence>
-      </div>
-    </div>
+      </Box>
+    </Stack>
   );
 }
 
@@ -116,37 +120,42 @@ export default function MessageList() {
   }, [selectedConversation?._id, dispatch]);
 
   return (
-    <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <Box className="flex-1 overflow-y-auto px-6 py-6 space-y-5 bg-white min-h-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {messages.length === 0 && !isLoading ? (
-        <div className="h-full flex flex-col items-center justify-center gap-4 text-center">
-          <div className="flex flex-col gap-1.5">
-            <h1 className="text-[20px] font-semibold text-slate-200 tracking-tight">
+        <Stack className="h-full items-center justify-center gap-5 text-center">
+          <Box className="w-14 h-14 rounded-2xl bg-gradient-to-br from-zinc-200 to-zinc-300 flex items-center justify-center shadow-inner mb-1">
+            <Box className="w-10 h-10 rounded-xl bg-gradient-to-br from-zinc-700 to-zinc-950 flex items-center justify-center shadow-md">
+              <span className="text-white text-lg font-bold">T</span>
+            </Box>
+          </Box>
+          <Stack className="gap-1.5">
+            <h1 className="text-2xl font-semibold text-zinc-900 tracking-tight">
               THINK-AI
             </h1>
-            <h3 className="text-[15px] font-semibold text-slate-400 tracking-tight">
+            <h3 className="text-[17px] font-semibold text-zinc-600 tracking-tight">
               How can I help you?
             </h3>
-            <p className="text-[13px] text-slate-600 max-w-[260px] leading-relaxed">
+            <p className="text-[15px] text-zinc-500 max-w-[300px] leading-relaxed">
               Ask me anything — code, ideas, explanations, or just a quick question.
             </p>
-          </div>
-          <div className="flex flex-wrap justify-center gap-2 mt-1">
+          </Stack>
+          <Stack direction="row" className="flex-wrap justify-center gap-2 mt-1">
             {["Write a Netflix clone", "Explain Redis", "Build a dashboard"].map(
               (s) => (
                 <button
                   key={s}
-                  className="text-[12px] text-slate-400 bg-white/[0.04] border border-white/[0.07] px-3.5 py-1.5 rounded-lg hover:bg-white/[0.08] hover:text-slate-200 transition-colors duration-150 cursor-pointer"
+                  className="text-[14px] text-zinc-600 bg-zinc-50 border border-zinc-200 px-4 py-2 rounded-lg hover:bg-zinc-100 hover:text-zinc-900 transition-colors duration-150 cursor-pointer"
                 >
                   {s}
                 </button>
               )
             )}
-          </div>
-        </div>
+          </Stack>
+        </Stack>
       ) : (
         <>
           {messages.map((msg, i) => (
-            <motion.div
+            <MotionBox
               key={i}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -157,21 +166,21 @@ export default function MessageList() {
                 content={msg.content}
                 images={msg?.images || []}
               />
-            </motion.div>
+            </MotionBox>
           ))}
 
           {isLoading && (
-            <motion.div
+            <MotionBox
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
             >
               <GeneratingIndicator />
-            </motion.div>
+            </MotionBox>
           )}
         </>
       )}
-      <div ref={bottomRef} />
-    </div>
+      <Box ref={bottomRef} />
+    </Box>
   );
 }

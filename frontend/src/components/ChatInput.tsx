@@ -1,3 +1,5 @@
+import Box from "@mui/material/Box";
+import Stack from "@mui/material/Stack";
 import axios from "axios";
 import {
   Code2,
@@ -189,9 +191,9 @@ export default function ChatInput({ setBanner }: ChatInputProps) {
   };
 
   return (
-    <div className="w-full overflow-hidden px-3 md:px-5 py-4 border-t border-white/[0.06] bg-[#0d0f14]">
-      <div className="flex flex-col gap-2 bg-white/[0.03] border border-white/[0.07] rounded-2xl px-4 pt-3.5 pb-3">
-        <div className="flex w-[80%] gap-2 pr-2 flex-wrap">
+    <Box className="w-full overflow-hidden px-3 md:px-5 py-4 border-t border-zinc-200 bg-white shrink-0">
+      <Stack className="gap-2 bg-zinc-50 border border-zinc-200 rounded-2xl px-4 pt-3.5 pb-3 shadow-sm">
+        <Stack direction="row" className="w-[80%] gap-2 pr-2 flex-wrap">
           {agents.map((agent) => {
             const Icon = agent.icon;
             const isActive = selectedAgent === agent.id;
@@ -202,40 +204,42 @@ export default function ChatInput({ setBanner }: ChatInputProps) {
                 onClick={() => setSelectedAgent(agent.id)}
                 className={`
             flex-shrink-0
-            
             inline-flex
             items-center
             gap-1.5
             px-3
             py-2
             rounded-full
-            text-xs
+            text-sm
             font-medium
             border
             transition-all
-
+            cursor-pointer
             ${
               isActive
-                ? "bg-gradient-to-r from-indigo-500 to-violet-600 text-white border-transparent shadow-[0_1px_8px_rgba(99,102,241,.35)]"
-                : "bg-white/[0.03] text-slate-400 border-white/[0.06] hover:bg-white/[0.07]"
+                ? "btn-primary text-white border-transparent shadow-sm"
+                : "bg-white text-zinc-600 border-zinc-200 hover:bg-zinc-100"
             }
           `}
               >
                 <Icon
-                  size={14}
-                  className={isActive ? "text-white" : "text-slate-500"}
+                  size={15}
+                  className={isActive ? "text-white" : "text-zinc-500"}
                 />
                 {agent.label}
               </button>
             );
           })}
-        </div>
+        </Stack>
 
         {selectedFile && (
-          <div className="my-3">
-            <div className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-3 py-2">
+          <Box className="my-3">
+            <Stack
+              direction="row"
+              className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-2"
+            >
               {selectedFile.type === "application/pdf" ? (
-                <FileText size={16} className="text-red-400" />
+                <FileText size={16} className="text-zinc-700" />
               ) : (
                 selectedFile?.type.startsWith("image/") && (
                   <img
@@ -246,24 +250,24 @@ export default function ChatInput({ setBanner }: ChatInputProps) {
                 )
               )}
 
-              <div>
-                <p className="text-xs text-white">{selectedFile.name}</p>
-                <p className="text-[10px] text-slate-500">
+              <Box>
+                <p className="text-sm text-zinc-900">{selectedFile.name}</p>
+                <p className="text-xs text-zinc-500">
                   {Math.ceil(selectedFile.size / 1024)} KB
                 </p>
-              </div>
+              </Box>
 
               <button
                 onClick={() => {
                   setSelectedFile(null);
                   if (fileRef.current) fileRef.current.value = "";
                 }}
-                className="ml-2"
+                className="ml-2 bg-transparent border-none cursor-pointer"
               >
-                <X size={14} className="text-slate-500 hover:text-white" />
+                <X size={14} className="text-zinc-400 hover:text-zinc-900" />
               </button>
-            </div>
-          </div>
+            </Stack>
+          </Box>
         )}
 
         <textarea
@@ -272,11 +276,11 @@ export default function ChatInput({ setBanner }: ChatInputProps) {
           placeholder={placeholders[selectedAgent]}
           rows={3}
           disabled={isLoading}
-          className="w-full bg-transparent outline-none resize-none text-[14px] text-slate-200 placeholder:text-slate-600 leading-relaxed [scrollbar-width:none] [&::-webkit-scrollbar]:hidden disabled:opacity-50"
+          className="w-full bg-transparent outline-none resize-none text-[16px] text-zinc-900 placeholder:text-zinc-400 leading-relaxed [scrollbar-width:none] [&::-webkit-scrollbar]:hidden disabled:opacity-50 border-0 p-0"
         />
 
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-1">
+        <Stack direction="row" className="items-center justify-between">
+          <Stack direction="row" className="items-center gap-1">
             <input
               ref={fileRef}
               type="file"
@@ -290,7 +294,7 @@ export default function ChatInput({ setBanner }: ChatInputProps) {
               }}
             />
             <button
-              className="flex items-center justify-center w-8 h-8 rounded-lg text-slate-600 hover:text-slate-400 hover:bg-white/[0.05] border border-transparent hover:border-white/[0.06] transition-all duration-150 bg-transparent cursor-pointer"
+              className="flex items-center justify-center w-8 h-8 rounded-lg text-zinc-500 hover:text-zinc-700 hover:bg-zinc-100 border border-transparent hover:border-zinc-200 transition-all duration-150 bg-transparent cursor-pointer"
               onClick={() => fileRef.current?.click()}
             >
               <Paperclip size={14} />
@@ -298,24 +302,17 @@ export default function ChatInput({ setBanner }: ChatInputProps) {
             <button
               onClick={toggleMic}
               className={`
-flex
-items-center
-justify-center
-w-8
-h-8
-rounded-lg
-transition-all
-cursor-pointer
+flex items-center justify-center w-8 h-8 rounded-lg transition-all cursor-pointer border-none
 ${
   isListening
     ? "bg-red-500 text-white"
-    : "text-slate-600 hover:bg-white/[0.05]"
+    : "text-zinc-500 hover:bg-zinc-100 bg-transparent"
 }
 `}
             >
               {isListening ? <MicOff size={14} /> : <Mic size={14} />}
             </button>
-          </div>
+          </Stack>
 
           <button
             onClick={handleSend}
@@ -323,20 +320,20 @@ ${
             className={`flex items-center justify-center w-8 h-8 rounded-lg border-none cursor-pointer transition-all duration-150
               ${
                 isLoading
-                  ? "bg-white text-[#0d0f14] hover:bg-slate-200"
+                  ? "btn-primary text-white"
                   : value.trim()
-                    ? "bg-gradient-to-br from-indigo-500 to-violet-700 hover:opacity-90 text-white"
-                    : "bg-white/[0.05] text-slate-600 cursor-not-allowed"
+                    ? "btn-primary text-white"
+                    : "bg-zinc-100 text-zinc-400 cursor-not-allowed"
               }`}
           >
             {isLoading ? <Square size={12} fill="currentColor" /> : <Send size={14} />}
           </button>
-        </div>
-      </div>
+        </Stack>
+      </Stack>
 
-      <p className="text-center text-[10.5px] text-slate-700 mt-2.5">
+      <p className="text-center text-xs text-zinc-400 mt-2.5">
         THINK-AI can make mistakes. Verify important info.
       </p>
-    </div>
+    </Box>
   );
 }
