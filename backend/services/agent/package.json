@@ -2,10 +2,11 @@
   "name": "think-ai-demo",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "index.ts",
   "scripts": {
-    "dev": "nodemon index.js",
-    "start": "node index.js"
+    "dev": "nodemon --exec tsx index.ts",
+    "start": "tsx index.ts",
+    "typecheck": "tsc --noEmit -p ../../tsconfig.json"
   },
   "keywords": [],
   "author": "",
@@ -34,6 +35,9 @@
     "pdf-parse": "^2.4.5",
     "pdfkit": "^0.19.1",
     "pptxgenjs": "^4.0.1",
-    "tavily": "^2.0.0"
-  }
+    "tavily": "^2.0.0",
+    "tsx": "^4.21.0",
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {}
 }

@@ -1,0 +1,22 @@
+{
+  "name": "think-ai",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "install:all": "npm install && npm install --prefix frontend && npm install --prefix backend && npm install --prefix backend/gateway && npm install --prefix backend/services/auth && npm install --prefix backend/services/chat && npm install --prefix backend/services/agent && npm install --prefix backend/services/billing",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "dev:gateway": "npm run dev --prefix backend/gateway",
+    "dev:auth": "npm run dev --prefix backend/services/auth",
+    "dev:chat": "npm run dev --prefix backend/services/chat",
+    "dev:agent": "npm run dev --prefix backend/services/agent",
+    "dev:billing": "npm run dev --prefix backend/services/billing",
+    "dev:backend": "concurrently -n gateway,auth,chat,agent,billing -c blue,green,yellow,magenta,cyan \"npm run dev:gateway\" \"npm run dev:auth\" \"npm run dev:chat\" \"npm run dev:agent\" \"npm run dev:billing\"",
+    "dev": "concurrently -n frontend,backend -c white,gray \"npm run dev:frontend\" \"npm run dev:backend\"",
+    "typecheck": "npm run typecheck --prefix frontend && npm run typecheck --prefix backend",
+    "lint": "npm run lint --prefix frontend && npm run lint --prefix backend",
+    "build": "npm run build --prefix frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

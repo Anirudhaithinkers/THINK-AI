@@ -15,59 +15,50 @@ import { useState } from "react";
 import { FiCode } from "react-icons/fi";
 import { useSelector } from "react-redux";
 import type { RootState } from "../redux/store";
+import type { Artifact } from "../types";
 import { detectLanguage } from "../utils/detectLanguage";
 
-interface PanelContentProps {
+interface ArtifactPanelContentProps {
+  artifact: Artifact;
+  tab: "code" | "preview";
+  setTab: (tab: "code" | "preview") => void;
+  activeFile: number;
+  setActiveFile: (index: number) => void;
+  copied: boolean;
+  onCopy: () => void;
+  canPreview: boolean;
+  previewDoc: string;
+  fileContent: string;
+  fileName: string;
   onClose?: () => void;
+  onCollapse?: () => void;
 }
 
 const MotionBox = motion.create(Box);
 
-export default function ArtifactPanel() {
-  const [tab, setTab] = useState<"code" | "preview">("code");
-  const [activeFile, setActiveFile] = useState(0);
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  const { artifacts } = useSelector((state: RootState) => state.message);
-  const artifact = artifacts?.[0];
-
-  if (!artifact) return null;
-
-  const file = artifact?.files?.[activeFile];
-  const htmlFile = artifact?.files?.find((f) => f.name === "index.html");
-  const cssFile = artifact?.files?.find((f) => f.name === "style.css");
-  const jsFile = artifact?.files?.find((f) => f.name === "script.js");
-  const canPreview = Boolean(htmlFile);
-
-  const previewDoc = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<style>${cssFile?.content || ""}</style>
-</head>
-<body>
-${htmlFile?.content || ""}
-<script>${jsFile?.content || ""}<\/script>
-</body>
-</html>`;
-
-  const handleCopy = () => {
-    navigator.clipboard.writeText(file?.content || "");
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
-
-  const PanelContent = ({ onClose }: PanelContentProps) => (
+function ArtifactPanelContent({
+  artifact,
+  tab,
+  setTab,
+  activeFile,
+  setActiveFile,
+  copied,
+  onCopy,
+  canPreview,
+  previewDoc,
+  fileContent,
+  fileName,
+  onClose,
+  onCollapse,
+}: ArtifactPanelContentProps) {
+  return (
     <Stack className="panel-surface surface-content h-full">
       <Stack
         direction="row"
         className="h-14 px-4 border-b border-zinc-300/60 items-center gap-3 shrink-0"
       >
         <button
-          onClick={onClose ?? (() => setCollapsed(true))}
+          onClick={onClose ?? onCollapse}
           className="flex items-center justify-center w-8 h-8 rounded-lg text-zinc-600 hover:text-zinc-900 hover:bg-white/50 transition-colors duration-150 bg-transparent border-none cursor-pointer shrink-0"
         >
           {onClose ? <X size={16} /> : <PanelRightClose size={16} />}
@@ -85,7 +76,7 @@ ${htmlFile?.content || ""}
         <Stack direction="row" className="items-center gap-1 shrink-0">
           {tab === "code" && (
             <button
-              onClick={handleCopy}
+              onClick={onCopy}
               className="flex items-center gap-1.5 px-2.5 py-1.5 text-[13px] font-medium text-zinc-600 hover:text-zinc-900 hover:bg-white/50 rounded-lg transition-colors duration-150 bg-transparent border-none cursor-pointer"
             >
               {copied ? (
@@ -179,8 +170,8 @@ ${htmlFile?.content || ""}
             >
               <Editor
                 theme="vs"
-                language={detectLanguage(file?.name || "")}
-                value={file?.content || ""}
+                language={detectLanguage(fileName)}
+                value={fileContent}
                 options={{
                   readOnly: true,
                   minimap: { enabled: false },
@@ -199,6 +190,58 @@ ${htmlFile?.content || ""}
       </Box>
     </Stack>
   );
+}
+
+export default function ArtifactPanel() {
+  const [tab, setTab] = useState<"code" | "preview">("code");
+  const [activeFile, setActiveFile] = useState(0);
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const { artifacts } = useSelector((state: RootState) => state.message);
+  const artifact = artifacts?.[0];
+
+  if (!artifact) return null;
+
+  const file = artifact?.files?.[activeFile];
+  const htmlFile = artifact?.files?.find((f) => f.name === "index.html");
+  const cssFile = artifact?.files?.find((f) => f.name === "style.css");
+  const jsFile = artifact?.files?.find((f) => f.name === "script.js");
+  const canPreview = Boolean(htmlFile);
+
+  const previewDoc = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<style>${cssFile?.content || ""}</style>
+</head>
+<body>
+${htmlFile?.content || ""}
+<script>${jsFile?.content || ""}</script>
+</body>
+</html>`;
+
+  const handleCopy = () => {
+    navigator.clipboard.writeText(file?.content || "");
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+
+  const panelProps = {
+    artifact,
+    tab,
+    setTab,
+    activeFile,
+    setActiveFile,
+    copied,
+    onCopy: handleCopy,
+    canPreview,
+    previewDoc,
+    fileContent: file?.content || "",
+    fileName: file?.name || "",
+  };
 
   return (
     <>
@@ -230,7 +273,10 @@ ${htmlFile?.content || ""}
               transition={{ duration: 0.25, ease: "easeInOut" }}
               className="lg:hidden fixed inset-y-0 right-0 z-50 w-[88vw] max-w-[420px] border-l border-zinc-300/70 overflow-hidden panel-surface"
             >
-              <PanelContent onClose={() => setMobileOpen(false)} />
+              <ArtifactPanelContent
+                {...panelProps}
+                onClose={() => setMobileOpen(false)}
+              />
             </MotionBox>
           </>
         )}
@@ -246,7 +292,10 @@ ${htmlFile?.content || ""}
             transition={{ duration: 0.22, ease: "easeInOut" }}
             className="hidden lg:flex h-full border-l border-zinc-300/70 flex-col overflow-hidden shrink-0 panel-surface"
           >
-            <PanelContent />
+            <ArtifactPanelContent
+              {...panelProps}
+              onCollapse={() => setCollapsed(true)}
+            />
           </MotionBox>
         ) : (
           <MotionBox
