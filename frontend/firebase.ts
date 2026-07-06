@@ -7,8 +7,7 @@ const firebaseConfig = {
   projectId: "think-ai-5471d",
   storageBucket: "think-ai-5471d.firebasestorage.app",
   messagingSenderId: "158294771055",
-  appId: "1:158294771055:web:34e84a96a80966385ed49a"
-
+  appId: "1:158294771055:web:34e84a96a80966385ed49a",
 };
 
 const app = initializeApp(firebaseConfig);

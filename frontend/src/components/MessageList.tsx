@@ -1,10 +1,11 @@
-import MessageBubble from "./MessageBubble";
-
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { getMessages } from "../features/message.api";
+import type { RootState } from "../redux/store";
 import { setArtifacts, setMessages } from "../redux/message.slice";
-import { motion, AnimatePresence } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import MessageBubble from "./MessageBubble";
+
 function NeuralPulse() {
   return (
     <div className="relative w-9 h-9 flex items-center justify-center shrink-0">
@@ -82,71 +83,64 @@ function GeneratingIndicator() {
 }
 
 export default function MessageList() {
-
-  const bottomRef = useRef(null);
-  const { messages, isLoading } = useSelector(state => state.message);
-  const { selectedConversation } = useSelector(state => state.conversation);
+  const bottomRef = useRef<HTMLDivElement>(null);
+  const { messages, isLoading } = useSelector((state: RootState) => state.message);
+  const { selectedConversation } = useSelector(
+    (state: RootState) => state.conversation
+  );
   const dispatch = useDispatch();
-useEffect(() => {
 
-  requestAnimationFrame(() => {
-
-    bottomRef.current?.scrollIntoView({
-
-      behavior: "smooth",
-
-      block: "end"
-
+  useEffect(() => {
+    requestAnimationFrame(() => {
+      bottomRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "end",
+      });
     });
+  }, [messages.length, isLoading]);
 
-  });
-
-}, [messages.length, isLoading]);
   useEffect(() => {
     if (selectedConversation?.title === "New Chat") return;
     const get = async () => {
-      const data = await getMessages(selectedConversation?._id);
+      const data = await getMessages(selectedConversation?._id ?? "");
       dispatch(setMessages(data));
-      const latestArtifactMessage =
-  [...data]
-    .reverse()
-    .find(
-      msg =>
-        msg.artifacts &&
-        msg.artifacts.length > 0
-    );
+      const latestArtifactMessage = [...data]
+        .reverse()
+        .find((msg) => msg.artifacts && msg.artifacts.length > 0);
 
-if (latestArtifactMessage) {
-
-  dispatch(
-    setArtifacts(
-      latestArtifactMessage.artifacts
-    )
-  );
-
-}
+      if (latestArtifactMessage?.artifacts) {
+        dispatch(setArtifacts(latestArtifactMessage.artifacts));
+      }
     };
     get();
-  }, [selectedConversation?._id]);
+  }, [selectedConversation?._id, dispatch]);
 
   return (
     <div className="flex-1 overflow-y-auto px-6 py-6 space-y-5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
       {messages.length === 0 && !isLoading ? (
         <div className="h-full flex flex-col items-center justify-center gap-4 text-center">
           <div className="flex flex-col gap-1.5">
-            <h1 className="text-[20px] font-semibold text-slate-200 tracking-tight">THINK-AI</h1>
-            <h3 className="text-[15px] font-semibold text-slate-400 tracking-tight">How can I help you?</h3>
-            <p className="text-[13px] text-slate-600 max-w-[260px] leading-relaxed">Ask me anything — code, ideas, explanations, or just a quick question.</p>
+            <h1 className="text-[20px] font-semibold text-slate-200 tracking-tight">
+              THINK-AI
+            </h1>
+            <h3 className="text-[15px] font-semibold text-slate-400 tracking-tight">
+              How can I help you?
+            </h3>
+            <p className="text-[13px] text-slate-600 max-w-[260px] leading-relaxed">
+              Ask me anything — code, ideas, explanations, or just a quick question.
+            </p>
           </div>
           <div className="flex flex-wrap justify-center gap-2 mt-1">
-            {["Write a Netflix clone", "Explain Redis", "Build a dashboard"].map((s) => (
-              <button
-                key={s}
-                className="text-[12px] text-slate-400 bg-white/[0.04] border border-white/[0.07] px-3.5 py-1.5 rounded-lg hover:bg-white/[0.08] hover:text-slate-200 transition-colors duration-150 cursor-pointer"
-              >
-                {s}
-              </button>
-            ))}
+            {["Write a Netflix clone", "Explain Redis", "Build a dashboard"].map(
+              (s) => (
+                <button
+                  key={s}
+                  className="text-[12px] text-slate-400 bg-white/[0.04] border border-white/[0.07] px-3.5 py-1.5 rounded-lg hover:bg-white/[0.08] hover:text-slate-200 transition-colors duration-150 cursor-pointer"
+                >
+                  {s}
+                </button>
+              )
+            )}
           </div>
         </div>
       ) : (
@@ -158,7 +152,11 @@ if (latestArtifactMessage) {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.22, ease: "easeOut" }}
             >
-              <MessageBubble role={msg.role} content={msg.content} images={msg?.images || []}/>
+              <MessageBubble
+                role={msg.role}
+                content={msg.content}
+                images={msg?.images || []}
+              />
             </motion.div>
           ))}
 
@@ -171,10 +169,9 @@ if (latestArtifactMessage) {
               <GeneratingIndicator />
             </motion.div>
           )}
-        
         </>
       )}
-        <div ref={bottomRef} />
+      <div ref={bottomRef} />
     </div>
   );
 }
